@@ -1,0 +1,55 @@
+<div class="container">
+  <!-- Header com logo e navegação -->
+  <header>
+    <div class="logo">
+      <img src="assets/icons/medical-icon.svg" alt="Logo Clínica Médica" class="logo-image">
+      <span>Clinic Connect</span>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="#">Inicio</a></li>
+        <li><a href="#">Sobre</a></li>
+        <li><a href="#">Serviços</a></li>
+        <li><a href="#">Contato</a></li>
+      </ul>
+      <button class="login-btn-small" routerLink="/login">Login</button>
+    </nav>
+  </header>
+
+  <!-- Conteúdo principal do registro -->
+  <main>
+    <h1>Crie sua conta</h1>
+
+    <div class="form-container">
+      <div class="form-group">
+        <input type="text" placeholder="Nome Completo" class="input-field">
+      </div>
+
+      <div class="form-group">
+        <input type="email" placeholder="Email" class="input-field">
+      </div>
+
+      <div class="form-group">
+        <input type="password" placeholder="Senha" class="input-field">
+      </div>
+
+      <div class="terms-checkbox">
+        <input type="checkbox" id="terms">
+        <label for="terms">Concordo com os Termos de Uso e Política de Privacidade</label>
+      </div>
+
+      <button class="signup-btn">Cadastrar</button>
+
+      <div class="separator">Ou cadastre-se com</div>
+
+      <div class="social-options">
+        <button class="social-btn">Continuar com Gmail</button>
+        <button class="social-btn">Continuar com Icloud</button>
+      </div>
+
+      <div class="login-link">
+        Já tem uma conta? <a routerLink="/login">Fazer login</a>
+      </div>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,220 @@
+<div class="medicos-container">
+  <!-- Header/Navbar -->
+  <header class="navbar">
+    <div class="logo">
+      <img src="assets/icons/medical-icon.svg" alt="ClinicSys Logo" class="logo-image">
+      <span>Clinic Connect</span>
+    </div>
+    <nav class="main-nav">
+      <ul>
+        <li><a routerLink="/dashboard">Dashboard</a></li>
+        <li><a routerLink="/medicos" class="active">Medicos</a></li>
+        <li><a routerLink="/pacientes">Pacientes</a></li>
+        <li><a routerLink="#">Agendamentos</a></li>
+        <li><a routerLink="/users">Usuários</a></li>
+      </ul>
+    </nav>
+    <div class="user-actions">
+      <button class="notification-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor">
+          <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/>
+        </svg>
+      </button>
+      <div class="user-profile">
+        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User Profile" class="user-avatar">
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="dashboard-content">
+    <div class="page-header">
+      <h1 class="page-title">Medicos</h1>
+      <button class="add-doctor-btn" (click)="toggleModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M8 0a1 1 0 0 1 1 1v6h6a1 1 0 1 1 0 2H9v6a1 1 0 1 1-2 0V9H1a1 1 0 0 1 0-2h6V1a1 1 0 0 1 1-1z"/>
+        </svg>
+        Cadastrar Novo Perfil
+      </button>
+    </div>
+
+    <!-- Modal para cadastrar novo médico -->
+    <div class="modal-overlay" *ngIf="showModal">
+      <div class="modal-content">
+        <h2>Cadastrar novo Medico</h2>
+        <p class="modal-subtitle">Por favor, preencha o formulário abaixo para cadastrar um novo médico.</p>
+
+        <form [formGroup]="doctorForm" (ngSubmit)="submitForm()">
+          <div class="form-group">
+            <label for="fullName">Nome Completo <span class="required">*</span></label>
+            <input type="text" id="fullName" formControlName="fullName" placeholder="Dr. John Doe">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="specialty">Especialidade <span class="required">*</span></label>
+              <select id="specialty" formControlName="specialty">
+                <option value="" disabled selected>Selecionar especialidade</option>
+                <option *ngFor="let specialty of specialties" [value]="specialty">{{ specialty }}</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="crm">CRM <span class="required">*</span></label>
+              <input type="text" id="crm" formControlName="crm" placeholder="123456-SP">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Telefone de Contato</label>
+            <input type="tel" id="phone" formControlName="phone" placeholder="(11) 99999-9999">
+          </div>
+
+          <div class="form-group">
+            <label for="location">Endereço</label>
+            <input type="text" id="location" formControlName="location" placeholder="123 Main St, Anytown, USA">
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" (click)="toggleModal()">Cancelar</button>
+            <button type="submit" class="btn-register" [disabled]="doctorForm.invalid">Registrar Médico</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal para editar perfil do médico -->
+    <div class="modal-overlay" *ngIf="showEditModal">
+      <div class="modal-content edit-profile-modal">
+        <h2>Atualizar Perfil</h2>
+        <p class="modal-subtitle">Gerencie suas informações pessoais e configurações de conta.</p>
+
+        <!-- Confirmation Dialog for Deactivation -->
+        <div class="deactivate-confirmation" *ngIf="showDeactivateConfirmation">
+          <div class="confirmation-dialog">
+            <div class="warning-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff4d4f" stroke-width="2">
+                <path d="M12 2L1 21h22L12 2z"></path>
+                <path d="M12 8v6"></path>
+                <path d="M12 18h.01"></path>
+              </svg>
+            </div>
+            <h3>Desativar Perfil</h3>
+            <p>Você tem {{ pendingAppointments }} consultas pendentes. Desativar seu perfil cancelará essas consultas.</p>
+            <p>Tem certeza de que deseja continuar?</p>
+            <div class="confirmation-actions">
+              <button type="button" class="btn-cancel" (click)="cancelDeactivation()">Cancelar</button>
+              <button type="button" class="btn-deactivate" (click)="confirmDeactivation()">Desativar</button>
+            </div>
+          </div>
+        </div>
+
+        <form [formGroup]="editDoctorForm" (ngSubmit)="saveChanges()" [class.blurred]="showDeactivateConfirmation">
+          <div class="form-group">
+            <label for="editFullName">Nome Completo</label>
+            <input type="text" id="editFullName" formControlName="fullName">
+          </div>
+
+          <div class="form-group">
+            <label for="editEmail">Email</label>
+            <input type="email" id="editEmail" formControlName="email">
+          </div>
+
+          <div class="form-group">
+            <label for="editSpecialty">Especialidade</label>
+            <input type="text" id="editSpecialty" formControlName="specialty">
+          </div>
+
+          <div class="form-group">
+            <label for="editPhone">Número de Telefone</label>
+            <input type="tel" id="editPhone" formControlName="phone">
+          </div>
+
+          <div class="form-group">
+            <label for="editBio">Bio</label>
+            <textarea id="editBio" formControlName="bio" rows="4"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-deactivate" (click)="deactivateProfile()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+                <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+                <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/>
+              </svg>
+              Deactivate Profile
+            </button>
+
+            <div>
+              <button type="button" class="btn-cancel" (click)="toggleEditModal()">Cancel</button>
+              <button type="submit" class="btn-save" [disabled]="editDoctorForm.invalid">Save Changes</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="search-container">
+      <div class="search-bar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="search-icon">
+          <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+        </svg>
+        <input type="text" placeholder="Pesquisar por nome, especialidade ou CRM..." />
+      </div>
+    </div>
+
+    <div class="doctors-grid">
+      <!-- Cards dos médicos usando ngFor -->
+      <div class="doctor-card" *ngFor="let doctor of medicos">
+        <div class="doctor-header">
+          <div class="doctor-avatar">
+            <img [src]="doctor.nome.includes('Dra.') ? 'assets/doctor-female.svg' : 'assets/doctor-male.svg'" [alt]="doctor.nome">
+          </div>
+          <div class="doctor-info">
+            <h3 class="doctor-name">{{ doctor.nome }}</h3>
+            <p class="doctor-specialty">{{ doctor.especialidade }}</p>
+          </div>
+        </div>
+        <div class="doctor-details">
+          <p class="doctor-crm"><strong>CRM:</strong> {{ doctor.crm }}</p>
+          <p class="doctor-location"><strong>Local:</strong> {{ doctor.local }}</p>
+        </div>
+        <div class="doctor-actions">
+          <button class="edit-btn" (click)="toggleEditModal(doctor)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/>
+            </svg>
+            Editar
+          </button>
+          <button class="deactivate-btn" (click)="deactivateProfile(doctor)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+              <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299 .822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+              <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/>
+            </svg>
+            Desativar
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Deactivation confirmation dialog -->
+    <div class="deactivation-overlay" *ngIf="showDeactivateConfirmation">
+      <div class="deactivation-dialog">
+        <div class="warning-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <h3>Desativar Perfil</h3>
+        <p>Este médico tem <strong>{{pendingAppointments}} consultas pendentes</strong>. Ao desativar o perfil, todas estas consultas serão canceladas.</p>
+        <p>Tem certeza que deseja continuar?</p>
+        <div class="deactivation-actions">
+          <button class="btn-cancel" (click)="cancelDeactivation()">Cancelar</button>
+          <button class="btn-deactivate-confirm" (click)="confirmDeactivation()">Desativar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

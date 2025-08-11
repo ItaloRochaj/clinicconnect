@@ -1,0 +1,240 @@
+<div class="pacientes-container">
+  <!-- Header/Navbar -->
+  <header class="navbar">
+    <div class="logo">
+      <img src="assets/icons/medical-icon.svg" alt="ClinicSys Logo" class="logo-image">
+      <span>Clinic Connect</span>
+    </div>
+    <nav class="main-nav">
+      <ul>
+        <li><a routerLink="/dashboard">Dashboard</a></li>
+        <li><a routerLink="/medicos">Medicos</a></li>
+        <li><a routerLink="/pacientes" class="active">Pacientes</a></li>
+        <li><a routerLink="#">Agendamentos</a></li>
+        <li><a routerLink="/users">Usuários</a></li>
+      </ul>
+    </nav>
+    <div class="user-actions">
+      <button class="notification-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor">
+          <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/>
+        </svg>
+      </button>
+      <div class="user-profile">
+        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User Profile" class="user-avatar">
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="dashboard-content">
+    <div class="page-header">
+      <h1 class="page-title">Pacientes</h1>
+      <button class="add-patient-btn" (click)="toggleModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M8 0a1 1 0 0 1 1 1v6h6a1 1 0 1 1 0 2H9v6a1 1 0 1 1-2 0V9H1a1 1 0 0 1 0-2h6V1a1 1 0 0 1 1-1z"/>
+        </svg>
+        Cadastrar Novo Paciente
+      </button>
+    </div>
+
+    <!-- Modal para cadastrar novo paciente -->
+    <div class="modal-overlay" *ngIf="showModal">
+      <div class="modal-content">
+        <h2>Cadastrar novo paciente</h2>
+        <p class="modal-subtitle">Preencha o formulário abaixo para adicionar um novo paciente ao sistema.</p>
+
+        <form [formGroup]="patientForm" (ngSubmit)="submitForm()">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName">Nome</label>
+              <input type="text" id="firstName" formControlName="firstName" placeholder="Digite o nome">
+            </div>
+
+            <div class="form-group">
+              <label for="lastName">Sobrenome</label>
+              <input type="text" id="lastName" formControlName="lastName" placeholder="Digite o sobrenome">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dateOfBirth">Data de Nascimento</label>
+              <input type="date" id="dateOfBirth" formControlName="dateOfBirth" placeholder="mm/dd/yyyy">
+            </div>
+
+            <div class="form-group">
+              <label for="gender">Gênero</label>
+              <select id="gender" formControlName="gender">
+                <option value="" disabled selected>Selecione o gênero</option>
+                <option *ngFor="let gender of genders" [value]="gender">{{ gender }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="address">Endereço</label>
+            <input type="text" id="address" formControlName="address" placeholder="Digite o endereço">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="phone">Número de Telefone</label>
+              <input type="tel" id="phone" formControlName="phone" placeholder="(XXX) XXX-XXXX">
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" formControlName="email" placeholder="Digite o email">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" (click)="toggleModal()">Cancel</button>
+            <button type="submit" class="btn-register" [disabled]="patientForm.invalid">Adicionar Paciente</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal para editar perfil do paciente -->
+    <div class="modal-overlay" *ngIf="showEditModal">
+      <div class="modal-content edit-profile-modal">
+        <h2>Atualizar Paciente</h2>
+        <p class="modal-subtitle">Edite as informações do paciente.</p>
+
+        <!-- Confirmation Dialog for Deactivation -->
+        <div class="deactivate-confirmation" *ngIf="showDeactivateConfirmation">
+          <div class="confirmation-dialog">
+            <div class="warning-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff4d4f" stroke-width="2">
+                <path d="M12 2L1 21h22L12 2z"></path>
+                <path d="M12 8v6"></path>
+                <path d="M12 18h.01"></path>
+              </svg>
+            </div>
+            <h3>Desativar Perfil</h3>
+            <p>Você tem {{ pendingAppointments }} consultas pendentes. Desativar seu perfil cancelará essas consultas.</p>
+            <p>Tem certeza de que deseja continuar?</p>
+            <div class="confirmation-actions">
+              <button type="button" class="btn-cancel" (click)="cancelDeactivation()">Cancelar</button>
+              <button type="button" class="btn-deactivate" (click)="confirmDeactivation()">Desativar</button>
+            </div>
+          </div>
+        </div>
+
+        <form [formGroup]="editPatientForm" (ngSubmit)="saveChanges()" [class.blurred]="showDeactivateConfirmation">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editFirstName">Primeiro Nome</label>
+              <input type="text" id="editFirstName" formControlName="firstName">
+            </div>
+
+            <div class="form-group">
+              <label for="editLastName">Último Nome</label>
+              <input type="text" id="editLastName" formControlName="lastName">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editCPF">CPF</label>
+              <input type="text" id="editCPF" formControlName="cpf">
+            </div>
+
+            <div class="form-group">
+              <label for="editPhone">Telefone</label>
+              <input type="tel" id="editPhone" formControlName="phone">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editDateOfBirth">Data de Nascimento</label>
+              <input type="date" id="editDateOfBirth" formControlName="dateOfBirth">
+            </div>
+
+            <div class="form-group">
+              <label for="editGender">Gênero</label>
+              <select id="editGender" formControlName="gender">
+                <option value="" disabled selected>Selecionar gênero</option>
+                <option *ngFor="let gender of genders" [value]="gender">{{ gender }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="editAddress">Endereço</label>
+            <input type="text" id="editAddress" formControlName="address">
+          </div>
+
+          <div class="form-group">
+            <label for="editEmail">Email</label>
+            <input type="email" id="editEmail" formControlName="email">
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-deactivate" (click)="deactivateProfile()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+                <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+                <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/>
+              </svg>
+              Deactivate Profile
+            </button>
+
+            <div>
+              <button type="button" class="btn-cancel" (click)="toggleEditModal()">Cancelar</button>
+              <button type="submit" class="btn-save" [disabled]="editPatientForm.invalid">Salvar Alterações</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="search-container">
+      <div class="search-bar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="search-icon">
+          <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
+        </svg>
+        <input type="text" placeholder="Pesquisar por nome, CPF ou telefone..." />
+      </div>
+    </div>
+
+    <div class="patients-grid">
+      <!-- Cards dos pacientes usando ngFor -->
+      <div class="patient-card" *ngFor="let patient of pacientes">
+        <div class="patient-header">
+          <div class="patient-avatar">
+            <img [src]="patient.genero === 'Feminino' ? 'assets/patient-female.svg' : 'assets/patient-male.svg'" [alt]="patient.nome + ' avatar'">
+          </div>
+          <div class="patient-info">
+            <h3 class="patient-name">{{ patient.nome }} {{ patient.sobrenome }}</h3>
+            <p class="patient-subheading">{{ patient.genero }}</p>
+          </div>
+        </div>
+        <div class="patient-details">
+          <p class="patient-cpf"><strong>CPF:</strong> {{ formatCPF(patient.cpf) }}</p>
+          <p class="patient-phone"><strong>Telefone:</strong> {{ formatPhone(patient.telefone) }}</p>
+        </div>
+        <div class="patient-actions">
+          <button class="edit-btn" (click)="toggleEditModal(patient)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+              <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5v11z"/>
+            </svg>
+            Editar
+          </button>
+          <button class="deactivate-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+              <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+              <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/>
+            </svg>
+            Desativar
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,94 @@
+<div class="user-management-container">
+  <!-- Header/Navbar -->
+  <header class="navbar">
+    <div class="logo">
+      <img src="assets/icons/medical-icon.svg" alt="ClinicSys Logo" class="logo-image">
+      <span>Clinic Connect</span>
+    </div>
+    <nav class="main-nav">
+      <ul>
+        <li><a routerLink="/dashboard">Dashboard</a></li>
+        <li><a routerLink="/medicos">Medicos</a></li>
+        <li><a routerLink="/pacientes">Pacientes</a></li>
+        <li><a routerLink="#">Agendamentos</a></li>
+        <li><a routerLink="/users" class="active">Usuários</a></li>
+      </ul>
+    </nav>
+    <div class="user-actions">
+      <button class="notification-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor">
+          <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/>
+        </svg>
+      </button>
+      <div class="user-profile">
+        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User Profile" class="user-avatar">
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="dashboard-content">
+    <div class="page-header">
+      <h1 class="page-title">User Management</h1>
+      <button class="add-user-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Add User
+      </button>
+    </div>
+
+    <div class="users-table">
+      <div class="table-header">
+        <div class="name-cell">NAME</div>
+        <div class="email-cell">EMAIL</div>
+        <div class="role-cell">ROLE</div>
+        <div class="status-cell">STATUS</div>
+        <div class="actions-cell">ACTIONS</div>
+      </div>
+
+      <div class="table-body">
+        <div class="table-row">
+          <div class="name-cell">Dr. Emily Carter</div>
+          <div class="email-cell">emily.carter&#64;example.com</div>
+          <div class="role-cell"><span class="role doctor">Doctor</span></div>
+          <div class="status-cell"><span class="status active">Active</span></div>
+          <div class="actions-cell"><a href="#" class="edit-link">Edit</a></div>
+        </div>
+
+        <div class="table-row">
+          <div class="name-cell">Nurse David Lee</div>
+          <div class="email-cell">david.lee&#64;example.com</div>
+          <div class="role-cell"><span class="role nurse">Nurse</span></div>
+          <div class="status-cell"><span class="status active">Active</span></div>
+          <div class="actions-cell"><a href="#" class="edit-link">Edit</a></div>
+        </div>
+
+        <div class="table-row">
+          <div class="name-cell">Admin Sarah Jones</div>
+          <div class="email-cell">sarah.jones&#64;example.com</div>
+          <div class="role-cell"><span class="role administrator">Administrator</span></div>
+          <div class="status-cell"><span class="status active">Active</span></div>
+          <div class="actions-cell"><a href="#" class="edit-link">Edit</a></div>
+        </div>
+
+        <div class="table-row">
+          <div class="name-cell">Receptionist Michael Brown</div>
+          <div class="email-cell">michael.brown&#64;example.com</div>
+          <div class="role-cell"><span class="role receptionist">Receptionist</span></div>
+          <div class="status-cell"><span class="status inactive">Inactive</span></div>
+          <div class="actions-cell"><a href="#" class="edit-link">Edit</a></div>
+        </div>
+
+        <div class="table-row">
+          <div class="name-cell">Patient Support Alex Green</div>
+          <div class="email-cell">alex.green&#64;example.com</div>
+          <div class="role-cell"><span class="role support">Support</span></div>
+          <div class="status-cell"><span class="status active">Active</span></div>
+          <div class="actions-cell"><a href="#" class="edit-link">Edit</a></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

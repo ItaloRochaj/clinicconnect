@@ -1,0 +1,50 @@
+/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+  font-family: 'Manrope', sans-serif;
+}
+
+app-root {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+/* Removendo margens extras e paddings que podem afetar o layout */
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* Estilos globais para formulários e cards */
+.form-container {
+  background-color: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+}
+
+/* Arredondamento de inputs e botões */
+input, button, .login-btn, .signup-btn, .send-code-btn {
+  border-radius: 12px !important;
+}
+
+.social-btn {
+  border-radius: 12px !important;
+}
+
+/* Arredondamento para cabeçalhos */
+header {
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
